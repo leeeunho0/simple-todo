@@ -32,4 +32,20 @@ public class TodoService {
     Todo saved = todoRepository.save(new Todo(content.trim())); // JpaRepository 의 save()
     return new TodoResponse(saved);
   }
+
+  // [추가] 완료 <-> 미완료 전환
+  @Transactional
+  public TodoResponse toggle(Long id) {
+    // findById는 Optional 을 돌려줌 -> orElseThrow() : 값이 없으면 NoSuchElementExcetion
+    Todo todo = todoRepository.findById(id).orElseThrow();
+    todo.toggle();
+    return new TodoResponse(todoRepository.save(todo));
+  }
+
+  // [추가] 삭제
+  @Transactional
+  public void delete(Long id) {
+    Todo todo = todoRepository.findById(id).orElseThrow(); // 없는 id 면 여기서 예외
+    todoRepository.delete(todo); // JpaRepository 의 delete()
+  }
 }
