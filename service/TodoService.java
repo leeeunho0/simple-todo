@@ -48,4 +48,14 @@ public class TodoService {
     Todo todo = todoRepository.findById(id).orElseThrow(); // 없는 id 면 여기서 예외
     todoRepository.delete(todo); // JpaRepository 의 delete()
   }
+
+  // [추가] 완료된 항목 모두 삭제하고, 지운 개수를 돌려줌
+  @Transactional
+  public int clearDone() {
+    List<Todo> doneList = todoRepository.findByDone(true);
+    for (Todo todo : doneList) {
+      todoRepository.delete(todo);
+    }
+    return doneList.size();
+  }
 }
